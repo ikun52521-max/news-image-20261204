@@ -4,6 +4,8 @@
 Draws a one-page newspaper front page summing up Friday 4 December 2026,
 pure Python 3.13 stdlib, no network, fully deterministic. Writes news.png
 (1024x1024) next to this script, and /output/entry.png when /output exists.
+When MAKEFUN_OUTPUT_DIR is set (grader), writes entry.png into that
+directory only, never next to this script.
 
 Stories covered (all reported on 4 December 2026):
   * Kyiv: third day of Russian daytime strikes; shopping mall hit in Obolon,
@@ -498,14 +500,23 @@ def build():
 
 def main():
     cv = build()
-    here = os.path.dirname(os.path.abspath(__file__))
-    out = os.path.join(here, 'news.png')
-    n = write_png(out, cv)
-    print(f"wrote {out} ({n} bytes, {W}x{H})")
-    if os.path.isdir('/output'):
-        out2 = '/output/entry.png'
-        n2 = write_png(out2, cv)
-        print(f"wrote {out2} ({n2} bytes)")
+    out_dir = os.environ.get('MAKEFUN_OUTPUT_DIR')
+    if out_dir:
+        # Grader mode: the program directory (/bot) is read-only, so write
+        # entry.png into the grader-provided output directory ONLY, never
+        # next to this script.
+        out = os.path.join(out_dir, 'entry.png')
+        n = write_png(out, cv)
+        print(f"wrote {out} ({n} bytes, {W}x{H})")
+    else:
+        here = os.path.dirname(os.path.abspath(__file__))
+        out = os.path.join(here, 'news.png')
+        n = write_png(out, cv)
+        print(f"wrote {out} ({n} bytes, {W}x{H})")
+        if os.path.isdir('/output'):
+            out2 = '/output/entry.png'
+            n2 = write_png(out2, cv)
+            print(f"wrote {out2} ({n2} bytes)")
     return 0
 
 
